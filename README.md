@@ -4,13 +4,13 @@
 
 ### Your history. Your choice. A cleaner timeline.
 
-**Delete unwanted tweets, replies, and reposts on X (Twitter) with a free, privacy-first cleanup toolkit.** TweetSweep helps you find what to remove and opens each item on X for you to act on. It does not automatically delete anything in this version.
+**Delete unwanted tweets, replies, and reposts on X (Twitter) with a free, open-source cleanup toolkit.** Search your archive privately, protect what you want to keep, then review your cleanup queue. Use X directly for individual actions or try the optional official API command for your own posts and replies.
 
-**No account connection · No archive uploads · No extension permissions**
+**Archive review is free and offline. X may charge for optional API requests.**
 
 ## Start here
 
-1. **Open `TweetSweep.html`** in a desktop browser. No installation required. Click **Try sample data** to see it with fictional posts.
+1. **[Download the project ZIP](https://github.com/dcr6174/tweetsweep/archive/refs/heads/main.zip), unzip it, and open `TweetSweep.html`** in a desktop browser. No installation required. Click **Try sample data** to see it with fictional posts.
 2. **[Request your X archive](https://help.x.com/en/managing-your-account/how-to-download-your-x-archive).** In X: **Settings and privacy → Your account → Download an archive of your data**. X can take a few days to prepare it.
 3. **Unzip the archive.** Choose **Choose archive files** and select `tweets.js` and any numbered parts from the archive’s `data` folder. Add `like.js` if you also want to review likes. Select only these files, not your full ZIP or messages.
 4. **Review first.** Filter by keyword, dates, type, links or media. Mark items **Keep**, queue candidates one at a time or queue the current page. Queuing a page leaves protected and completed entries alone.
@@ -27,7 +27,29 @@
 | Review | Protect items, queue an item or filtered page, record your own completion, export and restore |
 | Cleanup | Individual handoff to X for posts, replies, reposts and likes; no background mutations |
 | Privacy | On-device parsing; no analytics, client credentials, cookies, remote previews, or persistent storage |
-| Bulk deletion | **Not available in this version.** Queuing multiple entries does not delete them. The [official X API](https://docs.x.com/x-api/posts/delete-post) is the supported route for a future opt-in bulk mode. |
+| API batch cleanup (experimental) | Offline dry run, then optional confirmed deletion of up to 25 queued posts/replies through the official X API. Reposts and likes still use X manually. |
+
+## Optional: delete a reviewed batch through the official X API
+
+The browser app never deletes anything. The separate terminal command is **experimental**, tested with simulated X responses rather than a live account. Only use it with a disposable test post first. X API access and any charges are managed by X, not TweetSweep.
+
+1. In TweetSweep, leave only the posts/replies you want to remove in **Cleanup queue**, then **Export review plan**. Start with one test post.
+2. With Node.js 20.3+, run the offline preview. It prints the exact X links for queued posts/replies and skips likes and reposts. It cannot contact X.
+
+   ```sh
+   node cli/cleanup.mjs ~/Downloads/tweetsweep-review-plan.json
+   ```
+
+3. To enable deletes, you need an app in the [X Developer Console](https://developer.x.com/), API access/credits, and an **OAuth 2.0 user access token** for your own X account with `users.read`, `tweet.read`, and `tweet.write`. App-only bearer tokens don’t work. See the [official authentication guide](https://docs.x.com/fundamentals/authentication/oauth-2-0/authorization-code) and [pricing](https://docs.x.com/x-api/getting-started/pricing).
+4. Supply the token to your local terminal as the `TWEETSWEEP_X_TOKEN` environment variable, preferably through a local secret manager. Don’t share it, commit it, or paste it into online tools. From that terminal, run:
+
+   ```sh
+   node cli/cleanup.mjs ~/Downloads/tweetsweep-review-plan.json --apply YOUR_HANDLE
+   ```
+
+5. The command checks the account and ownership of every ID. It then asks you to type the exact confirmation phrase. Deletion is permanent. Cancel by pressing Enter without the phrase, or stop with Ctrl+C. The command reports only X-confirmed successes and stops without retrying on an ambiguous result. Check uncertain posts directly on X.
+
+There is no browser-console or userscript mode. TweetSweep does not depend on a signed-in browser session, browser cookies, or undocumented X endpoints.
 
 ### Good to know
 
@@ -39,7 +61,7 @@
 
 ## Run the source
 
-Requires Node.js 20+, no package installs.
+Requires Node.js 20.3+, no package installs.
 
 ```sh
 npm start
@@ -48,8 +70,8 @@ npm test
 npm run bundle
 ```
 
-The local development server listens on loopback and only serves app assets. The bundle is a standalone, double-clickable HTML file with no external resources. See [research and release decisions](docs/design.md) for why we chose the archive-first approach and what an official API release would require.
+The local development server listens on loopback and only serves app assets. The bundle is a standalone, double-clickable HTML file with no external resources. See [design and privacy](docs/design.md) for the app’s behavior and boundaries.
 
-## Credits & license
+## License
 
-TweetSweep is original, independent and not affiliated with X. The [reference extension](https://github.com/iteratequickly/Tweet-Removal-Tool) inspired the review-before-delete workflow; its implementation is not bundled. Source is licensed under [MIT](LICENSE).
+TweetSweep is independent and not affiliated with X. Licensed under [MIT](LICENSE).
