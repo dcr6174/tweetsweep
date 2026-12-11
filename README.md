@@ -12,9 +12,9 @@
 
 1. **[Download the project ZIP](https://github.com/dcr6174/tweetsweep/archive/refs/heads/main.zip), unzip it, and open `TweetSweep.html`** in a desktop browser. No installation required. Click **Try sample data** to see it with fictional posts.
 2. **[Request your X archive](https://help.x.com/en/managing-your-account/how-to-download-your-x-archive).** In X: **Settings and privacy → Your account → Download an archive of your data**. X can take a few days to prepare it.
-3. **Unzip the archive.** Choose **Choose archive files** and select `tweets.js` and any numbered parts from the archive’s `data` folder. Add `like.js` if you also want to review likes. Select only these files, not your full ZIP or messages.
-4. **Review first.** Filter by keyword, dates, type, links or media. Mark items **Keep**, queue candidates one at a time or queue the current page. Queuing a page leaves protected and completed entries alone.
-5. **Act on X when ready.** Select **Open on X** and use X’s own delete, undo repost, or unlike controls. Return to TweetSweep and mark it done yourself. **Deleting a post on X is permanent.** The app does not independently verify your marks.
+3. **Unzip the archive.** Choose **Choose tweets.js** and select `tweets.js` and any numbered parts from the archive’s `data` folder. Add `like.js` if you also want to review likes. Select only these files, not your full ZIP or messages.
+4. **Review first.** Search by keyword or type and mark posts **Keep** to protect them. **More options** holds dates, sorting, and the review queue.
+5. **Act on X when ready.** Select **Delete on X** on a post, then choose **⋯ → Delete** on X. Use the corresponding controls for reposts and likes. Return to TweetSweep and mark it done yourself. **Deleting a post on X is permanent.** The app does not independently verify your marks.
 
 > To resume later, **Export review plan** before closing the page. Reopen the same archive parts, then **Restore plan**. The plan contains IDs, X links and review status, but no post text. Treat it as private.
 
@@ -56,7 +56,7 @@ There is no browser-console or userscript mode. TweetSweep does not depend on a 
 - This is an **archive snapshot**, not a live account scanner. Newer posts won’t appear until you download an updated archive. A link can lead to a deleted, private, or unavailable post.
 - Reposts are labeled **Likely reposts** when detected from archive fields or text. If a repost opens the wrong item or is unavailable, review it from your profile on X rather than acting on the wrong post.
 - Like records usually don’t have a reliable date or full content. Date-range filters exclude undated items. We don't load videos, images, or link previews from the internet.
-- Supported inputs: up to 40 post/like files totaling 48 MiB, and 75,000 entries per file. For larger exports, review in parts and save plans separately.
+- Supported inputs: up to 40 post/like files totaling 256 MiB, 200,000 entries, and 32 million characters of imported post text per workspace. For larger exports, review in parts and save plans separately.
 - No source archive is modified. Opening an X link is an explicit browser navigation to X; X can see that visit as normal.
 
 ## Run the source

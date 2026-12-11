@@ -1,6 +1,6 @@
 import {demo,filterRows,exportPlan,readPlan,queuePage} from './archive.mjs';
 const $=id=>document.getElementById(id),notice=s=>{$('notice').textContent=s;};
-const size=16;let rows=[],marks=new Map(),view='all',page=0,isDemo=false,worker,timer;
+const size=16;let rows=[],marks=new Map(),view='all',page=0,isDemo=false,worker,timer,cache;
 const controls=['query','kind','from','until','sort'];
 const labels={post:'Original post',reply:'Reply',repost:'Likely repost',like:'Like'};
 function node(tag,text,cls){const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n;}
@@ -13,15 +13,25 @@ function card(row){
  const bar=node('div',null,'actions');
  const mark=(value,label)=>{const next=button(label,()=>{if(marks.get(row.key)===value)marks.delete(row.key);else marks.set(row.key,value);render();const replacement=[...$('posts').children].find(e=>e.dataset.key===row.key);replacement?.querySelector('button')?.focus();});next.setAttribute('aria-pressed',String(state===value));return next;};
  box.dataset.key=row.key;
- if(row.url&&!isDemo){const a=node('a','Open on X ↗','open');a.href=row.url;a.target='_blank';a.rel='noreferrer noopener';bar.append(a);}
- bar.append(mark('queue',state==='queue'?'Unqueue':'Queue'),mark('keep',state==='keep'?'Unprotect':'Keep'));
- if(state==='queue'||state==='done')bar.append(mark('done',state==='done'?'Clear done':'Mark done'));
+ const action=row.kind==='like'?'Unlike on X ↗':row.kind==='repost'?'Undo repost on X ↗':'Delete on X ↗';
+ if(row.url&&!isDemo&&state!=='keep'){
+  const a=node('a',action,'open delete-link');a.href=row.url;a.target='_blank';a.rel='noreferrer noopener';bar.append(a);
+ }else if(isDemo&&state!=='keep'){
+  bar.append(button(action,()=>notice('Sample only. With your real archive this opens the post on X, where you decide what to do.')));
+ }
+ bar.append(mark('keep',state==='keep'?'Unprotect':'Keep'));
+ if($('advanced').open){
+  bar.append(mark('queue',state==='queue'?'Unqueue':'Queue'));
+  if(state==='queue'||state==='done')bar.append(mark('done',state==='done'?'Clear done':'Mark done'));
+ }
  box.append(bar);return box;
 }
 function render(){
  const filters=Object.fromEntries(controls.map(k=>[k,$(k).value]));
  const bad=filters.from&&filters.until&&filters.from>filters.until;
- const results=bad?[]:filterRows(rows,filters).filter(r=>view==='all'||marks.get(r.key)===view);
+ const key=JSON.stringify(filters);
+ if(cache?.rows!==rows||cache?.key!==key)cache={rows,key,matches:bad?[]:filterRows(rows,filters)};
+ const results=view==='all'?cache.matches:cache.matches.filter(r=>marks.get(r.key)===view);
  const total=Math.max(1,Math.ceil(results.length/size));
  page=Math.min(page,total-1);
  const visible=results.slice(page*size,(page+1)*size);
@@ -38,7 +48,7 @@ function setData(next,sample=false){
  rows=next; marks=new Map();isDemo=sample;view='all';page=0;
  for(const k of controls)$(k).value=k==='kind'?'all':k==='sort'?'new':'';
  for(const tab of document.querySelectorAll('[data-view]'))tab.setAttribute('aria-pressed',String(tab.dataset.view==='all'));
- $('workspace').hidden=false;render();
+ $('workspace').hidden=false;$('metrics').hidden=!$('advanced').open;render();$('work-title').focus();
 }
 const canReplace=()=>marks.size===0||confirm('Replace this workspace and discard unsaved marks? You can cancel and export your review plan first.');
 $('choose').onclick=()=>$('files').click();
@@ -48,9 +58,10 @@ $('files').onchange=()=>{
  notice('Reading archive parts on this device…');
  worker=new Worker(new URL('./import-worker.mjs',import.meta.url),{type:'module'});
  worker.onmessage=({data})=>{
+   if(Number.isInteger(data.progress))return notice('Reading archive on this device: '+data.progress+'%');
    worker.terminate();worker=null;if(data.error)return notice(data.error);
    const {rows,skipped,duplicates}=data.result;setData(rows);
-   notice('Imported '+rows.length+' items locally. '+duplicates+' duplicate entries and '+skipped+' unreadable entries skipped. The archive is a snapshot; older or removed posts may no longer open.');
+   notice('Imported '+rows.length+' items locally.'+((duplicates||skipped)?' Skipped '+duplicates+' duplicate and '+skipped+' unreadable entries.':''));
  };
  worker.onerror=()=>{worker.terminate();worker=null;notice('Could not read the archive. Try fewer parts or a smaller selection.');};
  worker.postMessage(files);
@@ -59,6 +70,13 @@ $('demo').onclick=()=>{if(!canReplace())return;worker?.terminate();worker=null;s
 $('reset').onclick=()=>{if(!canReplace())return;worker?.terminate();worker=null;rows=[];marks.clear();$('posts').replaceChildren();$('workspace').hidden=true;$('choose').focus();notice('Workspace cleared.');};
 for(const k of controls)$(k).addEventListener('input',()=>{clearTimeout(timer);page=0;timer=setTimeout(render,k==='query'?110:0);});
 for(const tab of document.querySelectorAll('[data-view]'))tab.onclick=()=>{view=tab.dataset.view;page=0;for(const t of document.querySelectorAll('[data-view]'))t.setAttribute('aria-pressed',String(t===tab));render();};
+$('advanced').addEventListener('toggle',()=>{
+ $('metrics').hidden=!$('advanced').open;
+ if(!$('advanced').open&&view!=='all'){
+  view='all';page=0;for(const t of document.querySelectorAll('[data-view]'))t.setAttribute('aria-pressed',String(t.dataset.view==='all'));
+ }
+ if(!$('workspace').hidden)render();
+});
 for(const [id,step] of [['prev',-1],['next',1]])$(id).onclick=()=>{page+=step;render();};
 $('export').onclick=()=>{
  const url=URL.createObjectURL(new Blob([JSON.stringify(exportPlan(rows,marks),null,2)],{type:'application/json'}));
