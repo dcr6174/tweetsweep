@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="164" viewBox="0 0 680 164" role="img" aria-labelledby="title desc">
+  <title id="title">TweetSweep</title>
+  <desc id="desc">A mint broom sweeps three little timeline marks beside the TweetSweep wordmark.</desc>
+  <defs>
+    <linearGradient id="background" x2="1" y2="1">
+      <stop stop-color="#15212a"/><stop offset="1" stop-color="#102820"/>
+    </linearGradient>
+    <linearGradient id="mint" x2="1" y2="1">
+      <stop stop-color="#ccf9e0"/><stop offset="1" stop-color="#70e3b3"/>
+    </linearGradient>
+  </defs>
+  <rect x="1" y="1" width="678" height="162" rx="22" fill="url(#background)" stroke="#3d5b56" stroke-width="2"/>
+  <rect x="30" y="25" width="114" height="114" rx="27" fill="url(#mint)"/>
+  <path d="m108 54-25 25" fill="none" stroke="#102820" stroke-width="8" stroke-linecap="round"/>
+  <path d="m80 76 11 11c-4 8-12 16-25 24l-15-15c12-6 17-13 21-23z" fill="#102820"/>
+  <path d="m62 92 7 7m-13-1 7 7" fill="none" stroke="#a8f0cf" stroke-width="2.7" stroke-linecap="round"/>
+  <path d="M44 80h12M43 90h6m68-19h10m-5-5v10" fill="none" stroke="#1f5747" stroke-width="3" stroke-linecap="round"/>
+  <text x="172" y="92" fill="#effbf4" font-size="60" font-weight="800" letter-spacing="-3" font-family="Arial, Helvetica, sans-serif">Tweet<tspan fill="#a8f0cf">Sweep</tspan></text>
+  <text x="176" y="120" fill="#c0d4ce" font-size="15" font-weight="700" letter-spacing="2.4" font-family="Arial, Helvetica, sans-serif">PRIVATE TIMELINE CLEANUP</text>
+  <path d="M588 117h44m-32-14h32m-20-14h20" fill="none" stroke="#70e3b3" opacity=".38" stroke-width="2" stroke-linecap="round"/>
+  <path d="M626 42h12m-6-6v12" fill="none" stroke="#a8f0cf" stroke-width="2.5" stroke-linecap="round"/>
+</svg>

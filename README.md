@@ -1,4 +1,6 @@
-# ✳ TweetSweep
+<p align="center">
+  <img src="assets/tweetsweep-logo.svg" alt="TweetSweep: private timeline cleanup" width="680">
+</p>
 
 ### Your history. Your choice. A cleaner timeline.
 
