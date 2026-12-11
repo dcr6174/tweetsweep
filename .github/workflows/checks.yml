@@ -11,4 +11,4 @@ jobs:
         with:
           node-version: 22
       - run: npm test
-      - run: npm run bundle && git diff --exit-code -- TweetSweep.html
+      - run: npm run bundle && npm run bundle:console && git diff --exit-code -- TweetSweep.html TweetSweep-console.js

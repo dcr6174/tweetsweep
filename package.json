@@ -1,13 +1,14 @@
 {
   "name": "tweetsweep",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "scripts": {
     "test": "node --test",
     "start": "node serve.mjs",
     "bundle": "node scripts/bundle.mjs",
-    "cleanup": "node cli/cleanup.mjs"
+    "cleanup": "node cli/cleanup.mjs",
+    "bundle:console": "node scripts/bundle-console.mjs"
   },
   "engines": {
     "node": ">=20"
